@@ -38,3 +38,4 @@ use the editor.
 - Excel via SheetJS loaded dynamically in `src/lib/xlsx.ts` (browser only).
 - All-data exports use shared expected-slot rows with every workflow status; prepare the Excel Blob before enabling the ESG Head download to preserve mobile click activation.
 - Data overview uses expected KPI/entity slots and period-specific records; attribute bank-level slots to assigned owner departments, falling back to the segment owner, without duplicating Head Office values.
+- Report downloads prepare a workbook before enabling the control, keyed by report, period and content; include report details and wait for carbon inputs so exports cannot reuse another selection or incomplete calculations.

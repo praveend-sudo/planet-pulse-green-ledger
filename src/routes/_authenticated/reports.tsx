@@ -1,10 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { differenceInCalendarDays, format, parseISO } from "date-fns";
 import { toast } from "sonner";
 import { z } from "zod";
-import { Printer, FileSpreadsheet, BadgeCheck } from "lucide-react";
+import { Printer, BadgeCheck } from "lucide-react";
 import { BarChart, Bar as RBar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, CartesianGrid } from "recharts";
 import { supabase } from "@/integrations/supabase/client";
 import { nameOf, useDataPoints, useEmissions, useMe, usePeriodCtx, useRefData, type RefData } from "@/hooks/use-pp";
@@ -15,7 +15,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { countStatuses, expectedPoints, fmt, keyOf, PILLAR_LABEL, prevPeriod, type DataPoint, type Kpi, type Period } from "@/lib/pp";
-import { downloadSheets } from "@/lib/xlsx";
+import { ReportDownload, type ReportSheets } from "@/components/pp/report-download";
 import { DataDownload } from "@/components/pp/data-download";
 
 const REPORTS = { summary: "ESG performance summary", carbon: "Carbon footprint", gri: "GRI content index", completion: "Data completion and status" } as const;
@@ -42,8 +42,9 @@ function kpiValue(k: Kpi, periods: Period[], dps: DataPoint[]): { value: number 
 }
 
 function Reports() {
-  const me = useMe().data!;
-  const ref = useRefData().data!;
+  const me = useMe().data;
+  const refData = useRefData().data;
+  const ref = refData ?? { org: null, periods: [], kpis: [], entities: [], segments: [], profiles: [], assignments: [] };
   const { periodId } = usePeriodCtx();
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
@@ -71,14 +72,19 @@ function Reports() {
   };
   const pct = completeness(feeds[report]);
   const ctx: Ctx = { ref, periods, prev, dps: all, label, open: (title, points) => setDrill({ title, points }) };
-  const [sheets, setSheets] = useState<{ name: string; rows: (string | number | null)[][] }[]>([]);
+  const reportKey = `${report}|${scope}|${periods.map((p) => p.id).join("|")}`;
+  const [exportData, setExportData] = useState<{ key: string; sheets: ReportSheets } | null>(null);
+  const setSheets = useCallback((sheets: ReportSheets) => setExportData({ key: reportKey, sheets }), [reportKey]);
+  const sheets = exportData?.key === reportKey ? exportData.sheets : [];
 
   async function markFinal() {
+    if (!me) return;
     const { error } = await supabase.from("report_runs").insert({ report_name: REPORTS[report], period_label: label, generated_by: me.userId, data: { sheets } });
     if (error) { toast.error(error.message); return; }
     toast.success(`${REPORTS[report]} for ${label} marked final`);
   }
 
+  if (!me || !refData) return null;
   return (
     <div>
       <div className="no-print mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -90,7 +96,7 @@ function Reports() {
             <SelectTrigger className="w-40" aria-label="Report scope"><SelectValue /></SelectTrigger>
             <SelectContent><SelectItem value="quarter">{period?.label}</SelectItem><SelectItem value="year">Full year {year}</SelectItem></SelectContent>
           </Select>
-          <Button variant="outline" size="sm" onClick={() => downloadSheets(`${REPORTS[report]} ${label}.xlsx`, sheets)}><FileSpreadsheet className="h-4 w-4" /> Export Excel</Button>
+          <ReportDownload title={REPORTS[report]} label={label} organisation={ref.org?.name ?? ""} completeness={pct} sheets={sheets} loading={dps.isFetching || dps.isError} />
           <DataDownload me={me} refData={ref} periods={periods} points={all} loading={dps.isFetching || dps.isError} label={label} />
           <Button variant="outline" size="sm" onClick={() => window.print()}><Printer className="h-4 w-4" /> Print / Save as PDF</Button>
           {me.isHead && <Button size="sm" disabled={pct < 100} onClick={markFinal} title={pct < 100 ? "All feeding data must be approved first" : ""}><BadgeCheck className="h-4 w-4" /> Mark final</Button>}
@@ -132,7 +138,7 @@ function Num({ v, unit, onClick, d = 1 }: { v: number | null; unit?: string; onC
 }
 function useSheets(cb: SheetsCb, sheets: { name: string; rows: (string | number | null)[][] }[]) {
   const key = JSON.stringify(sheets);
-  useMemo(() => setTimeout(() => cb(sheets), 0), [key]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { cb(JSON.parse(key) as ReportSheets); }, [cb, key]);
 }
 const Section = ({ title, children }: { title: string; children: ReactNode }) => <div className="mb-8 break-inside-avoid"><h2 className="mb-3 text-xs font-bold uppercase tracking-wider text-primary">{title}</h2>{children}</div>;
 
@@ -164,7 +170,7 @@ function Carbon({ ctx, onSheets }: { ctx: Ctx; onSheets: SheetsCb }) {
   const s01 = ctx.ref.kpis.find((k) => k.code === "S01");
   const emp = s01 ? kpiValue(s01, ctx.periods, ctx.dps).value : null;
   const pts = (pred: (r: (typeof rows)[number]) => boolean) => ctx.dps.filter((d) => rows.some((r) => pred(r) && r.entity_id === d.entity_id && r.period_id === d.period_id && ctx.ref.kpis.find((k) => k.id === d.kpi_id)?.code === r.kpi_code) && d.status === "approved");
-  useSheets(onSheets, [{ name: "By scope", rows: [["Scope", "tCO2e"], ...scopes.map((s) => [s.name, Math.round(s.value * 100) / 100]), ["Total", Math.round(total * 100) / 100], ["tCO2e per employee", emp ? Math.round((total / emp) * 1000) / 1000 : null]] },
+  useSheets(onSheets, em.isFetching || em.isError || factors.isFetching || factors.isError ? [] : [{ name: "By scope", rows: [["Scope", "tCO2e"], ...scopes.map((s) => [s.name, Math.round(s.value * 100) / 100]), ["Total", Math.round(total * 100) / 100], ["tCO2e per employee", emp ? Math.round((total / emp) * 1000) / 1000 : null]] },
     { name: "By branch", rows: [["Branch", "tCO2e"], ...branches.map((b) => [b.name, Math.round(b.value * 100) / 100])] },
     { name: "Factors", rows: [["Factor", "Unit", "kgCO2e per unit", "Scope", "Source", "Year"], ...(factors.data ?? []).map((f) => [f.name, f.unit, Number(f.kgco2e_per_unit), f.scope, f.source, f.year])] }]);
   return <>
@@ -189,7 +195,7 @@ function Carbon({ ctx, onSheets }: { ctx: Ctx; onSheets: SheetsCb }) {
 function Gri({ ctx, onSheets }: { ctx: Ctx; onSheets: SheetsCb }) {
   const TITLES: Record<string, string> = { "2-7": "Employees", "2-9": "Governance structure and composition", "201-1": "Direct economic value generated and distributed", "301-1": "Materials used by weight or volume", "302-1": "Energy consumption within the organization", "303-5": "Water consumption", "305-1": "Direct (Scope 1) GHG emissions", "305-2": "Energy indirect (Scope 2) GHG emissions", "305-3": "Other indirect (Scope 3) GHG emissions", "306-4": "Waste diverted from disposal", "401-1": "New employee hires and employee turnover", "403-9": "Work-related injuries", "404-1": "Average hours of training per year per employee", "405-1": "Diversity of governance bodies and employees", "405-2": "Ratio of basic salary and remuneration of women to men", "205-2": "Communication and training about anti-corruption", "205-3": "Confirmed incidents of corruption and actions taken", "418-1": "Substantiated complaints concerning breaches of customer privacy" };
   const map = new Map<string, Kpi[]>();
-  for (const k of ctx.ref.kpis) for (const m of k.framework_mapping?.matchAll(/GRI (\d+-\d+)/g) ?? []) { const c = m[1]!; map.set(c, [...(map.get(c) ?? []), k]); }
+  for (const k of ctx.ref.kpis) for (const m of k.framework_mapping?.matchAll(/GRI (\d+-\d+)/g) ?? []) { const c = m[1]; if (c) map.set(c, [...(map.get(c) ?? []), k]); }
   if (!map.has("305-2")) map.set("305-2", ctx.ref.kpis.filter((k) => k.code === "E01"));
   const rows = [...map.entries()].sort(([a], [b]) => { const [a1, a2] = a.split("-").map(Number); const [b1, b2] = b.split("-").map(Number); return (a1 ?? 0) - (b1 ?? 0) || (a2 ?? 0) - (b2 ?? 0); }).map(([code, kpis]) => {
     const vals = kpis.map((k) => ({ k, ...kpiValue(k, ctx.periods, ctx.dps) }));
