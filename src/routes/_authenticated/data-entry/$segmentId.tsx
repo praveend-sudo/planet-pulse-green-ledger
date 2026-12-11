@@ -68,7 +68,7 @@ function SegmentEntry() {
   const isOwner = (k: Kpi) => me.isLead || me.assignments.some((a) => a.role_in_segment === "data_owner" && entity && assignmentCovers(a, k, entity, ref.entities));
   const editable = (k: Kpi) => {
     const d = entityId ? cur.get(keyOf(k.id, entityId)) : undefined;
-    return period?.status === "open" && isOwner(k) && (!d || d.status === "draft" || d.status === "rejected") && d?.source !== "green_register";
+    return !dps.isPending && !dps.isError && period?.status === "open" && isOwner(k) && (!d || d.status === "draft" || d.status === "rejected") && d?.source !== "green_register";
   };
 
   function check(k: Kpi): { error?: string; warn?: string; v?: number } {

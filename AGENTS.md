@@ -36,3 +36,4 @@ use the editor.
 - Reports read approved data points only; Green loans feature is retired (E08/E09 inactive; `green_loans` deprecated); ref data loads active KPIs only.
 - Demo accounts are created by the idempotent `bootstrapDemo` server fn (fixed fictitious list only); sign-up is disabled.
 - Excel via SheetJS loaded dynamically in `src/lib/xlsx.ts` (browser only).
+- All-data exports use shared expected-slot rows with every workflow status; prepare the Excel Blob before enabling the ESG Head download to preserve mobile click activation.

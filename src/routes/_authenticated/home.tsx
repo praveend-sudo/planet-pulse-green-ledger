@@ -3,6 +3,7 @@ import { differenceInCalendarDays, format, parseISO } from "date-fns";
 import { useDataPoints, useEmissions, useMe, usePeriodCtx, useRefData } from "@/hooks/use-pp";
 import { Bar, Empty, PageHeader, PPCard } from "@/components/pp/ui";
 import { Button } from "@/components/ui/button";
+import { DataDownload } from "@/components/pp/data-download";
 import { countStatuses, expectedPoints, fmt, prevPeriod, rag } from "@/lib/pp";
 
 export const Route = createFileRoute("/_authenticated/home")({
@@ -28,7 +29,7 @@ function HomePage() {
   const isChecker = me.roles.includes("checker");
   return (
     <div className="space-y-6">
-      <PageHeader title={`Welcome, ${me.fullName.split(" ")[0]}`} sub={`${period?.label} · ${dueTxt}`} />
+      <PageHeader title={`Welcome, ${me.fullName.split(" ")[0]}`} sub={`${period?.label} · ${dueTxt}`} action={<DataDownload me={me} refData={ref} periods={period ? [period] : []} points={all} loading={dps.isFetching || dps.isError} label={period?.label ?? ""} />} />
       {isOwner && <OwnerTasks />}
       {isChecker && <CheckerPanel />}
       {me.isLead && <LeadDashboard />}

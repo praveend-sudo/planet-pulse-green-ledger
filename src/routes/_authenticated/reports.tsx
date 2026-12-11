@@ -16,6 +16,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { countStatuses, expectedPoints, fmt, keyOf, PILLAR_LABEL, prevPeriod, type DataPoint, type Kpi, type Period } from "@/lib/pp";
 import { downloadSheets } from "@/lib/xlsx";
+import { DataDownload } from "@/components/pp/data-download";
 
 const REPORTS = { summary: "ESG performance summary", carbon: "Carbon footprint", gri: "GRI content index", completion: "Data completion and status" } as const;
 type ReportKey = keyof typeof REPORTS;
@@ -84,12 +85,13 @@ function Reports() {
         <Tabs value={report} onValueChange={(v) => navigate({ search: (s) => ({ ...s, r: v }) })}>
           <TabsList className="h-auto flex-wrap">{Object.entries(REPORTS).map(([k, v]) => <TabsTrigger key={k} value={k}>{v}</TabsTrigger>)}</TabsList>
         </Tabs>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Select value={scope} onValueChange={(v) => navigate({ search: (s) => ({ ...s, scope: v }) })}>
             <SelectTrigger className="w-40" aria-label="Report scope"><SelectValue /></SelectTrigger>
             <SelectContent><SelectItem value="quarter">{period?.label}</SelectItem><SelectItem value="year">Full year {year}</SelectItem></SelectContent>
           </Select>
           <Button variant="outline" size="sm" onClick={() => downloadSheets(`${REPORTS[report]} ${label}.xlsx`, sheets)}><FileSpreadsheet className="h-4 w-4" /> Export Excel</Button>
+          <DataDownload me={me} refData={ref} periods={periods} points={all} loading={dps.isFetching || dps.isError} label={label} />
           <Button variant="outline" size="sm" onClick={() => window.print()}><Printer className="h-4 w-4" /> Print / Save as PDF</Button>
           {me.isHead && <Button size="sm" disabled={pct < 100} onClick={markFinal} title={pct < 100 ? "All feeding data must be approved first" : ""}><BadgeCheck className="h-4 w-4" /> Mark final</Button>}
         </div>
