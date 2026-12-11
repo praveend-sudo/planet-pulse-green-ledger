@@ -15,6 +15,13 @@
       "when": 1796973173524,
       "tag": "0001_evidence_storage_policies",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796974428410,
+      "tag": "0002_tighten_read_access",
+      "breakpoints": true
     }
   ]
 }
