@@ -1,0 +1,11 @@
+UPDATE public.kpis SET active = false WHERE code IN ('E08','E09');
+DELETE FROM public.user_roles WHERE role = 'admin';
+DROP POLICY IF EXISTS "update profiles" ON public.profiles;
+CREATE POLICY "update profiles" ON public.profiles FOR UPDATE TO authenticated USING ((select public.is_lead((select auth.uid()))) OR user_id = (select auth.uid()));
+DROP POLICY IF EXISTS "insert roles" ON public.user_roles;
+CREATE POLICY "insert roles" ON public.user_roles FOR INSERT TO authenticated WITH CHECK ((select public.is_lead((select auth.uid()))));
+DROP POLICY IF EXISTS "delete roles" ON public.user_roles;
+CREATE POLICY "delete roles" ON public.user_roles FOR DELETE TO authenticated USING ((select public.is_lead((select auth.uid()))));
+DROP POLICY IF EXISTS "insert runs" ON public.report_runs;
+CREATE POLICY "insert runs" ON public.report_runs FOR INSERT TO authenticated WITH CHECK ((select public.is_lead((select auth.uid()))));
+COMMENT ON TABLE public.green_loans IS 'DEPRECATED: green loan register removed from the app';

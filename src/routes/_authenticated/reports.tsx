@@ -17,7 +17,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { countStatuses, expectedPoints, fmt, keyOf, PILLAR_LABEL, prevPeriod, type DataPoint, type Kpi, type Period } from "@/lib/pp";
 import { downloadSheets } from "@/lib/xlsx";
 
-const REPORTS = { summary: "ESG performance summary", carbon: "Carbon footprint", cbsl: "CBSL sustainable-finance return", gri: "GRI content index", completion: "Data completion and status" } as const;
+const REPORTS = { summary: "ESG performance summary", carbon: "Carbon footprint", gri: "GRI content index", completion: "Data completion and status" } as const;
 type ReportKey = keyof typeof REPORTS;
 
 export const Route = createFileRoute("/_authenticated/reports")({
@@ -65,7 +65,7 @@ function Reports() {
     return expd ? Math.round((appr / expd) * 100) : 0;
   };
   const feeds: Record<ReportKey, (k: Kpi) => boolean> = {
-    summary: () => true, carbon: (k) => ["E01", "E02", "E03", "E05", "E06"].includes(k.code), cbsl: (k) => ["E08", "E09"].includes(k.code),
+    summary: () => true, carbon: (k) => ["E01", "E02", "E03", "E05", "E06"].includes(k.code),
     gri: (k) => !!k.framework_mapping?.includes("GRI"), completion: () => true,
   };
   const pct = completeness(feeds[report]);
@@ -102,7 +102,6 @@ function Reports() {
         </div>
         {report === "summary" && <Summary ctx={ctx} onSheets={setSheets} />}
         {report === "carbon" && <Carbon ctx={ctx} onSheets={setSheets} />}
-        {report === "cbsl" && <Cbsl ctx={ctx} onSheets={setSheets} />}
         {report === "gri" && <Gri ctx={ctx} onSheets={setSheets} />}
         {report === "completion" && <Completion ctx={ctx} onSheets={setSheets} />}
         <p className="mt-6 border-t border-border pt-3 text-xs text-muted-foreground">Built from approved data only. Approved by: {[...new Set(all.filter((d) => d.status === "approved" && d.reviewed_by).map((d) => nameOf(ref, d.reviewed_by)))].join(", ") || "—"}</p>
@@ -114,7 +113,7 @@ function Reports() {
             <div className="space-y-3">{drill.points.map((d) => (
               <div key={d.id} className="rounded border border-border p-3 text-sm">
                 <div className="flex justify-between"><span className="font-semibold">{ref.entities.find((e) => e.id === d.entity_id)?.name} · {ref.periods.find((p) => p.id === d.period_id)?.label}</span><span className="font-bold">{fmt(d.value, 2)} {ref.kpis.find((k) => k.id === d.kpi_id)?.unit}</span></div>
-                <p className="text-xs text-muted-foreground">Entered by {nameOf(ref, d.entered_by)} · approved by {nameOf(ref, d.reviewed_by)}{d.reviewed_at ? ` on ${format(parseISO(d.reviewed_at), "dd MMM yyyy")}` : ""}{d.source === "green_register" ? " · from green loan register" : ""}</p>
+                <p className="text-xs text-muted-foreground">Entered by {nameOf(ref, d.entered_by)} · approved by {nameOf(ref, d.reviewed_by)}{d.reviewed_at ? ` on ${format(parseISO(d.reviewed_at), "dd MMM yyyy")}` : ""}</p>
                 <div className="mt-2"><EvidenceList dataPointId={d.id} /></div>
               </div>))}</div>)}
         </DialogContent>
@@ -185,27 +184,6 @@ function Carbon({ ctx, onSheets }: { ctx: Ctx; onSheets: SheetsCb }) {
   </>;
 }
 
-function Cbsl({ ctx, onSheets }: { ctx: Ctx; onSheets: SheetsCb }) {
-  const loans = useQuery({ queryKey: ["loans-approved", ...ctx.periods.map((p) => p.id)], queryFn: async () => (await supabase.from("green_loans").select("*").in("period_id", ctx.periods.map((p) => p.id)).eq("status", "approved").eq("eligibility", "eligible")).data ?? [] });
-  const l = loans.data ?? [];
-  const group = (key: "taxonomy_category" | "sector") => [...new Set(l.map((x) => x[key] ?? "—"))].map((g) => { const s = l.filter((x) => (x[key] ?? "—") === g); return { g, n: s.length, gr: s.reduce((a, x) => a + Number(x.amount_granted_lkr_mn), 0), no: s.filter((x) => Number(x.outstanding_lkr_mn) > 0).length, o: s.reduce((a, x) => a + Number(x.outstanding_lkr_mn), 0) }; });
-  const head = ["Number granted", "Value granted (LKR mn)", "Number outstanding", "Value outstanding (LKR mn)"];
-  const tbl = (rows: ReturnType<typeof group>) => [...rows.map((r) => [r.g, r.n, r.gr, r.no, r.o]), ["Total", rows.reduce((a, r) => a + r.n, 0), rows.reduce((a, r) => a + r.gr, 0), rows.reduce((a, r) => a + r.no, 0), rows.reduce((a, r) => a + r.o, 0)]];
-  const cat = group("taxonomy_category"); const sec = group("sector");
-  const meta = [["Bank", ctx.ref.org?.name ?? ""], ["Reporting quarter", ctx.label], ["Return", "CBSL Banking Act Direction No. 05 of 2022, Annex I"], [""]];
-  useSheets(onSheets, [{ name: "By taxonomy category", rows: [...meta, ["Taxonomy category", ...head], ...tbl(cat)] }, { name: "By sector", rows: [...meta, ["Sector", ...head], ...tbl(sec)] }]);
-  const T = ({ first, rows }: { first: string; rows: ReturnType<typeof group> }) => (
-    <table className="w-full text-sm"><thead><tr className="border-b border-border text-left text-xs uppercase text-muted-foreground"><th className="py-1">{first}</th>{head.map((h) => <th key={h} className="text-right">{h}</th>)}</tr></thead>
-      <tbody>{tbl(rows).map((r, i) => <tr key={i} className={`border-b border-border/50 ${i === rows.length ? "font-bold" : ""}`}>{r.map((c, j) => <td key={j} className={`py-1 ${j ? "text-right" : ""}`}>{typeof c === "number" ? fmt(c) : c}</td>)}</tr>)}</tbody></table>);
-  if (!l.length) return <Empty>No approved eligible green loans for {ctx.label} yet. Approve the register in Green Loans.</Empty>;
-  return <>
-    <p className="mb-6 text-sm">Sustainable-finance return under CBSL Banking Act Direction No. 05 of 2022 (Annex I style), using loans tagged to the Sri Lanka Green Finance Taxonomy (CBSL, 2022).</p>
-    <Section title="Table 1 · By taxonomy category"><T first="Taxonomy category" rows={cat} /></Section>
-    <Section title="Table 2 · By sector"><T first="Sector" rows={sec} /></Section>
-    <p className="text-xs text-muted-foreground">Format to be aligned with the current CBSL template before submission.</p>
-  </>;
-}
-
 function Gri({ ctx, onSheets }: { ctx: Ctx; onSheets: SheetsCb }) {
   const TITLES: Record<string, string> = { "2-7": "Employees", "2-9": "Governance structure and composition", "201-1": "Direct economic value generated and distributed", "301-1": "Materials used by weight or volume", "302-1": "Energy consumption within the organization", "303-5": "Water consumption", "305-1": "Direct (Scope 1) GHG emissions", "305-2": "Energy indirect (Scope 2) GHG emissions", "305-3": "Other indirect (Scope 3) GHG emissions", "306-4": "Waste diverted from disposal", "401-1": "New employee hires and employee turnover", "403-9": "Work-related injuries", "404-1": "Average hours of training per year per employee", "405-1": "Diversity of governance bodies and employees", "405-2": "Ratio of basic salary and remuneration of women to men", "205-2": "Communication and training about anti-corruption", "205-3": "Confirmed incidents of corruption and actions taken", "418-1": "Substantiated complaints concerning breaches of customer privacy" };
   const map = new Map<string, Kpi[]>();
@@ -234,7 +212,7 @@ function Completion({ ctx, onSheets }: { ctx: Ctx; onSheets: SheetsCb }) {
   const matrix = ctx.ref.segments.map((s) => ({ s, cells: ents.map((e) => { const sub = exp.filter((x) => x.kpi.segment_id === s.id && x.entity.id === e.id); return sub.length ? countStatuses(sub, ctx.dps, p?.id ?? "") : null; }) }));
   useSheets(onSheets, [
     { name: "Matrix", rows: [["Segment", ...ents.map((e) => e.code)], ...matrix.map((m) => [m.s.name, ...m.cells.map((c) => (c ? `${c.pct}% (M${c.missing} D${c.draft} S${c.submitted} R${c.rejected})` : ""))])] },
-    { name: "Missing", rows: [["Segment", "Entity", "KPI code", "KPI", "Data Owner", "Checker", "Days to due"], ...missing.map((m) => { const seg = ctx.ref.segments.find((s) => s.id === m.kpi.segment_id); return [seg?.name ?? "", m.entity.name, m.kpi.code, m.kpi.name, who(m.kpi.segment_id, m.entity.id, "data_owner"), who(m.kpi.segment_id, m.entity.id, "checker"), days]; })] }]);
+    { name: "Missing", rows: [["Segment", "Entity", "KPI code", "KPI", "Data Entry", "Data Approver", "Days to due"], ...missing.map((m) => { const seg = ctx.ref.segments.find((s) => s.id === m.kpi.segment_id); return [seg?.name ?? "", m.entity.name, m.kpi.code, m.kpi.name, who(m.kpi.segment_id, m.entity.id, "data_owner"), who(m.kpi.segment_id, m.entity.id, "checker"), days]; })] }]);
   return <>
     <p className="mb-4 text-sm">{p?.label} · due {p?.due_date ? format(parseISO(p.due_date), "dd MMM yyyy") : "—"} · {days === null ? "" : days >= 0 ? `${days} days to due date` : `${-days} days overdue`}</p>
     <Section title="Segment × entity (% approved)">
@@ -242,7 +220,7 @@ function Completion({ ctx, onSheets }: { ctx: Ctx; onSheets: SheetsCb }) {
         <tbody>{matrix.map((m) => <tr key={m.s.id} className="border-t border-border"><td className="py-1 pr-3 font-medium">{m.s.name}</td>{m.cells.map((c, i) => <td key={i} className="px-1 py-1 text-center">{c ? <span title={`Missing ${c.missing}, Draft ${c.draft}, Submitted ${c.submitted}, Rejected ${c.rejected}`} className={`inline-block min-w-10 rounded px-1 py-0.5 font-semibold ${c.pct >= 90 ? "bg-status-approved/20" : c.pct >= 60 ? "bg-warning/30" : "bg-status-rejected/20"}`}>{c.pct}%</span> : ""}</td>)}</tr>)}</tbody></table></div>
     </Section>
     <Section title={`Missing data points (${missing.length})`}>
-      {missing.length === 0 ? <Empty>Nothing missing.</Empty> : <table className="w-full text-sm"><thead><tr className="text-left text-xs uppercase text-muted-foreground"><th className="py-1">Segment</th><th>Entity</th><th>KPI</th><th>Data Owner</th><th>Checker</th><th>Status</th></tr></thead>
+      {missing.length === 0 ? <Empty>Nothing missing.</Empty> : <table className="w-full text-sm"><thead><tr className="text-left text-xs uppercase text-muted-foreground"><th className="py-1">Segment</th><th>Entity</th><th>KPI</th><th>Data Entry</th><th>Data Approver</th><th>Status</th></tr></thead>
         <tbody>{missing.map((m) => <tr key={m.kpi.id + m.entity.id} className="border-t border-border"><td className="py-1">{ctx.ref.segments.find((s) => s.id === m.kpi.segment_id)?.name}</td><td>{m.entity.name}</td><td><span className="font-mono text-xs">{m.kpi.code}</span> {m.kpi.name}</td><td>{who(m.kpi.segment_id, m.entity.id, "data_owner")}</td><td>{who(m.kpi.segment_id, m.entity.id, "checker")}</td><td><StatusChip status="missing" /></td></tr>)}</tbody></table>}
     </Section>
   </>;

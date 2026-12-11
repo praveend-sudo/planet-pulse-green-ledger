@@ -201,7 +201,7 @@ function SegmentEntry() {
 
       <AlertDialog open={confirm} onOpenChange={setConfirm}>
         <AlertDialogContent>
-          <AlertDialogHeader><AlertDialogTitle>Submit for approval?</AlertDialogTitle><AlertDialogDescription>All valid values for {entity?.name} will be sent to the checker. You can't edit them unless they are rejected.</AlertDialogDescription></AlertDialogHeader>
+          <AlertDialogHeader><AlertDialogTitle>Submit for approval?</AlertDialogTitle><AlertDialogDescription>All valid values for {entity?.name} will be sent to the approver. You can't edit them unless they are rejected.</AlertDialogDescription></AlertDialogHeader>
           <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => save(true)}>Submit</AlertDialogAction></AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

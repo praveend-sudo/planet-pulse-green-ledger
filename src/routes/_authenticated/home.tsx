@@ -10,7 +10,7 @@ export const Route = createFileRoute("/_authenticated/home")({
   component: HomePage,
 });
 
-const REPORT_LINKS = [["summary", "ESG performance summary"], ["carbon", "Carbon footprint"], ["cbsl", "CBSL sustainable-finance return"], ["gri", "GRI content index"], ["completion", "Data completion and status"]] as const;
+const REPORT_LINKS = [["summary", "ESG performance summary"], ["carbon", "Carbon footprint"], ["gri", "GRI content index"], ["completion", "Data completion and status"]] as const;
 
 function HomePage() {
   const me = useMe().data!;

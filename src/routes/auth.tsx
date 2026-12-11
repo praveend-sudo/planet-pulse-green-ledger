@@ -24,9 +24,9 @@ export const Route = createFileRoute("/auth")({
 });
 
 const DEMO = [
-  ["Ruwan Jayasinghe", "Admin"], ["Nadeesha Perera", "ESG Head"], ["Kasun Wijeratne", "Data Owner, Kandy"], ["Malith Karunaratne", "Data Owner, all branches"],
-  ["Shalini Rajapaksha", "Data Owner, HR"], ["Tharindu Silva", "Data Owner, Credit"], ["Iresha De Silva", "Data Owner, Compliance"], ["Sajith Bandara", "Data Owner, CSR"],
-  ["Dilani Fernando", "Checker"], ["Chaminda Herath", "Checker"],
+  ["Nadeesha Perera", "ESG Head"], ["Kasun Wijeratne", "Data Entry, Kandy"], ["Malith Karunaratne", "Data Entry, all branches"],
+  ["Shalini Rajapaksha", "Data Entry, HR"], ["Tharindu Silva", "Data Entry, Credit"], ["Iresha De Silva", "Data Entry, Compliance"], ["Sajith Bandara", "Data Entry, CSR"],
+  ["Dilani Fernando", "Data Approver"], ["Chaminda Herath", "Data Approver"],
 ] as const;
 
 function AuthPage() {
@@ -66,7 +66,7 @@ function AuthPage() {
         <div className="w-full max-w-sm">
           <Wordmark className="mb-8 text-primary lg:hidden" />
           <h2 className="text-2xl font-bold">Sign in</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Accounts are created by your Admin.</p>
+          <p className="mt-1 text-sm text-muted-foreground">Accounts are created by your ESG Head.</p>
           <form onSubmit={signIn} className="mt-6 space-y-4">
             <div className="space-y-1.5"><Label htmlFor="email">Email</Label><Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required /></div>
             <div className="space-y-1.5"><Label htmlFor="password">Password</Label><Input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required /></div>

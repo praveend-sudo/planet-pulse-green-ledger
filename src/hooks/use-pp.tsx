@@ -20,8 +20,8 @@ export function useMe() {
       return {
         userId: u.user.id, email: u.user.email ?? "", fullName: p.data?.full_name ?? u.user.email ?? "",
         roles, assignments: (a.data ?? []) as Assignment[],
-        isAdmin: roles.includes("admin"), isHead: roles.includes("esg_head"),
-        isLead: roles.includes("admin") || roles.includes("esg_head"),
+        isAdmin: roles.includes("esg_head"), isHead: roles.includes("esg_head"),
+        isLead: roles.includes("esg_head"),
       };
     },
   });
@@ -37,7 +37,7 @@ export function useRefData() {
         supabase.from("organisations").select("*").limit(1).maybeSingle(),
         supabase.from("entities").select("*").order("code"),
         supabase.from("segments").select("*").order("sort"),
-        supabase.from("kpis").select("*").order("code"),
+        supabase.from("kpis").select("*").eq("active", true).order("code"),
         supabase.from("periods").select("*").order("start_date"),
         supabase.from("profiles").select("user_id,full_name,email,active").order("full_name"),
         supabase.from("assignments").select("*"),

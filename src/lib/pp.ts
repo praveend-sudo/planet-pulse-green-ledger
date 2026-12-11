@@ -1,5 +1,5 @@
 // Shared PlanetPulse domain helpers (client-safe, pure).
-export type Role = "admin" | "esg_head" | "data_owner" | "checker";
+export type Role = "esg_head" | "data_owner" | "checker";
 export type Status = "draft" | "submitted" | "approved" | "rejected";
 
 export interface Entity { id: string; code: string; name: string; type: string; region: string | null; active: boolean }
@@ -76,7 +76,7 @@ export const fmtUnit = (n: number | null | undefined, unit: string, digits = 1) 
   return `${fmt(n, digits)} ${unit}`;
 };
 
-export const ROLE_LABEL: Record<Role, string> = { admin: "Admin", esg_head: "ESG Head", data_owner: "Data Owner", checker: "Checker" };
+export const ROLE_LABEL: Record<Role, string> = { esg_head: "ESG Head", data_owner: "Data Entry", checker: "Data Approver" };
 export const PILLAR_LABEL: Record<string, string> = { E: "Environmental", S: "Social", G: "Governance" };
 export const prevPeriod = (periods: Period[], p: Period | undefined) =>
   p ? [...periods].filter((x) => x.start_date < p.start_date).sort((a, b) => b.start_date.localeCompare(a.start_date))[0] : undefined;

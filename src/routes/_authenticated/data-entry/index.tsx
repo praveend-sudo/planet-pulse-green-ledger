@@ -24,7 +24,7 @@ function DataEntryHome() {
   return (
     <div>
       <PageHeader title="Data Entry" sub={<>{period?.label} · {period?.status === "open" ? "Open" : "Closed"}{due && <> · due {format(due, "dd MMM yyyy")} ({days !== null && days >= 0 ? `${days} days left` : <span className="text-status-overdue font-semibold">overdue</span>})</>}</>} />
-      {segments.length === 0 ? <Empty>You are not assigned to any segment yet. Ask your Admin to assign you.</Empty> : (
+      {segments.length === 0 ? <Empty>You are not assigned to any segment yet. Ask your ESG Head to assign you.</Empty> : (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {segments.map((s) => {
             const scope = me.isLead ? undefined : (ownerAssign.some((a) => a.segment_id === s.id) ? ownerAssign : me.assignments);

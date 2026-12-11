@@ -29,7 +29,7 @@ function Setup() {
   const me = useMe().data!;
   const tab = Route.useSearch().tab ?? "org";
   const navigate = Route.useNavigate();
-  if (!me.isLead) return <Empty>Only Admin and ESG Head can open Setup.</Empty>;
+  if (!me.isLead) return <Empty>Only the ESG Head can open Setup.</Empty>;
   return (
     <div>
       <PageHeader title="Setup" />
@@ -116,12 +116,12 @@ function Segments() {
       <p className="text-sm text-muted-foreground">Owner department: {seg.owner_department}. KPIs: {ref.kpis.filter((k) => k.segment_id === seg.id).map((k) => k.code).join(", ")}</p>
       <h3 className="mt-4 text-xs font-bold uppercase tracking-wider text-muted-foreground">Assignment matrix</h3>
       <table className="mt-2 w-full text-sm"><thead><tr className="text-left text-xs uppercase text-muted-foreground"><th className="py-1">Person</th><th>Role</th><th>Entity</th><th></th></tr></thead>
-        <tbody>{list.length === 0 && <tr><td colSpan={4} className="py-3 text-muted-foreground">No one assigned yet. Add a Data Owner and a Checker below.</td></tr>}
-          {list.map((a) => <tr key={a.id} className="border-t border-border"><td className="py-1.5">{ref.profiles.find((p) => p.user_id === a.user_id)?.full_name}</td><td>{a.role_in_segment === "checker" ? "Checker" : "Data Owner"}</td><td>{a.entity_id ? ref.entities.find((e) => e.id === a.entity_id)?.name : "All entities"}</td>
+        <tbody>{list.length === 0 && <tr><td colSpan={4} className="py-3 text-muted-foreground">No one assigned yet. Add a Data Entry user and a Data Approver below.</td></tr>}
+          {list.map((a) => <tr key={a.id} className="border-t border-border"><td className="py-1.5">{ref.profiles.find((p) => p.user_id === a.user_id)?.full_name}</td><td>{a.role_in_segment === "checker" ? "Data Approver" : "Data Entry"}</td><td>{a.entity_id ? ref.entities.find((e) => e.id === a.entity_id)?.name : "All entities"}</td>
             <td className="text-right"><Button size="sm" variant="ghost" onClick={async () => { const { error } = await supabase.from("assignments").delete().eq("id", a.id); done(error, "Removed"); inv(); }}>Remove</Button></td></tr>)}</tbody></table>
       <div className="mt-4 grid gap-2 sm:grid-cols-4">
         <Select value={add.user_id} onValueChange={(v) => setAdd({ ...add, user_id: v })}><SelectTrigger aria-label="Person"><SelectValue placeholder="Person" /></SelectTrigger><SelectContent>{ref.profiles.map((p) => <SelectItem key={p.user_id} value={p.user_id}>{p.full_name}</SelectItem>)}</SelectContent></Select>
-        <Select value={add.role} onValueChange={(v) => setAdd({ ...add, role: v })}><SelectTrigger aria-label="Role in segment"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="data_owner">Data Owner</SelectItem><SelectItem value="checker">Checker</SelectItem></SelectContent></Select>
+        <Select value={add.role} onValueChange={(v) => setAdd({ ...add, role: v })}><SelectTrigger aria-label="Role in segment"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="data_owner">Data Entry</SelectItem><SelectItem value="checker">Data Approver</SelectItem></SelectContent></Select>
         <Select value={add.entity_id} onValueChange={(v) => setAdd({ ...add, entity_id: v })}><SelectTrigger aria-label="Entity"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">All entities</SelectItem>{eligibleEntities.map((e) => <SelectItem key={e.id} value={e.id}>{e.name}</SelectItem>)}</SelectContent></Select>
         <Button disabled={!add.user_id} onClick={async () => { const { error } = await supabase.from("assignments").insert({ user_id: add.user_id, segment_id: segId, entity_id: add.entity_id === "all" ? null : add.entity_id, role_in_segment: add.role }); done(error, "Assigned"); inv(); }}>Assign</Button>
       </div>

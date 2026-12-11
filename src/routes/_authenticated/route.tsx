@@ -1,6 +1,6 @@
 import { createFileRoute, redirect, Outlet, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Home, ClipboardEdit, CheckSquare, Leaf as LeafIcon, FileBarChart, Settings, LogOut } from "lucide-react";
+import { Home, ClipboardEdit, CheckSquare, FileBarChart, Settings, LogOut } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { PeriodProvider, useMe, usePeriodCtx, useRefData } from "@/hooks/use-pp";
 import { Wordmark } from "@/components/pp/ui";
@@ -45,7 +45,6 @@ function Shell() {
   });
   const m = me.data;
   const isChecker = !!m && (m.isLead || m.roles.includes("checker"));
-  const inGreen = !!m && (m.isLead || m.assignments.some((a) => ref.data?.segments.find((s) => s.id === a.segment_id)?.name === "Green finance"));
 
   async function signOut() {
     await qc.cancelQueries();
@@ -58,7 +57,6 @@ function Shell() {
     { to: "/home", label: "Home", icon: Home, show: true },
     { to: "/data-entry", label: "Data Entry", icon: ClipboardEdit, show: true },
     { to: "/approvals", label: "Approvals", icon: CheckSquare, show: isChecker, badge: pending.data },
-    { to: "/green-loans", label: "Green Loans", icon: LeafIcon, show: inGreen },
     { to: "/reports", label: "Reports", icon: FileBarChart, show: true },
     { to: "/setup", label: "Setup", icon: Settings, show: !!m?.isLead },
   ] as const;

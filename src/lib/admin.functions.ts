@@ -2,10 +2,9 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
-type DemoUser = { name: string; role: "admin" | "esg_head" | "data_owner" | "checker"; segments: string[]; entity: string | null };
+type DemoUser = { name: string; role: "esg_head" | "data_owner" | "checker"; segments: string[]; entity: string | null };
 
 const DEMO: DemoUser[] = [
-  { name: "Ruwan Jayasinghe", role: "admin", segments: [], entity: null },
   { name: "Nadeesha Perera", role: "esg_head", segments: [], entity: null },
   { name: "Malith Karunaratne", role: "data_owner", segments: ["Energy and emissions"], entity: null },
   { name: "Kasun Wijeratne", role: "data_owner", segments: ["Energy and emissions", "Resource use and waste"], entity: "CP01" },
@@ -54,16 +53,16 @@ export const bootstrapDemo = createServerFn({ method: "POST" }).handler(async ()
 const inviteSchema = z.object({
   email: z.string().trim().email(),
   full_name: z.string().trim().min(1).max(120),
-  role: z.enum(["admin", "esg_head", "data_owner", "checker"]),
+  role: z.enum(["esg_head", "data_owner", "checker"]),
 });
 
-/** Admin creates a user with a temporary password (sign-up is disabled). */
+/** ESG Head creates a user with a temporary password (sign-up is disabled). */
 export const inviteUser = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => inviteSchema.parse(d))
   .handler(async ({ data, context }) => {
-    const { data: isAdmin } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
-    if (!isAdmin) throw new Error("Only an Admin can invite users");
+    const { data: isAdmin } = await context.supabase.rpc("is_lead", { _user_id: context.userId });
+    if (!isAdmin) throw new Error("Only the ESG Head can invite users");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: res, error } = await supabaseAdmin.auth.admin.createUser({
       email: data.email, password: "PlanetPulse@2026", email_confirm: true, user_metadata: { full_name: data.full_name },
@@ -74,13 +73,13 @@ export const inviteUser = createServerFn({ method: "POST" })
     return { id: res.user.id };
   });
 
-/** Admin changes a user's role. */
+/** ESG Head changes a user's role. */
 export const setUserRole = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ user_id: z.string().uuid(), role: z.enum(["admin", "esg_head", "data_owner", "checker"]) }).parse(d))
+  .inputValidator((d: unknown) => z.object({ user_id: z.string().uuid(), role: z.enum(["esg_head", "data_owner", "checker"]) }).parse(d))
   .handler(async ({ data, context }) => {
-    const { data: isAdmin } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
-    if (!isAdmin) throw new Error("Only an Admin can change roles");
+    const { data: isAdmin } = await context.supabase.rpc("is_lead", { _user_id: context.userId });
+    if (!isAdmin) throw new Error("Only the ESG Head can change roles");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     await supabaseAdmin.from("user_roles").delete().eq("user_id", data.user_id);
     await supabaseAdmin.from("user_roles").insert({ user_id: data.user_id, role: data.role });

@@ -147,7 +147,7 @@ function ReviewDrawer({ d, onClose, canReview, isHead, onReview }: { d: DataPoin
                 <Textarea placeholder="Reason (required to reject)" value={reason} onChange={(e) => setReason(e.target.value)} />
                 <div className="flex gap-2"><Button onClick={() => onReview([d.id], "approved")}>Approve</Button>
                   <Button variant="destructive" onClick={() => reason.trim() ? (onReview([d.id], "rejected", reason.trim()), setReason("")) : toast.error("A reason is required to reject")}>Reject</Button></div>
-              </div>) : <p className="rounded bg-muted p-2 text-muted-foreground">You entered this value, so another checker must review it.</p>)}
+              </div>) : <p className="rounded bg-muted p-2 text-muted-foreground">You entered this value, so another approver must review it.</p>)}
             {d.status === "approved" && isHead && d.source !== "green_register" && (
               <div className="space-y-2 rounded-lg border border-border p-3"><Textarea placeholder="Reason to reopen" value={reason} onChange={(e) => setReason(e.target.value)} /><Button variant="outline" onClick={reopen}>Reopen as draft</Button></div>)}
             <div><p className="mb-1 text-xs font-bold uppercase text-muted-foreground">Audit trail</p>
