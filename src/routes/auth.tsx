@@ -41,7 +41,7 @@ function AuthPage() {
     setBusy(true);
     const { error } = await supabase.auth.signInWithPassword({ email: em, password: pw });
     setBusy(false);
-    if (error) return toast.error("Sign-in failed. Check the email and password.");
+    if (error) { toast.error("Sign-in failed. Check the email and password."); return; }
     navigate({ to: "/home", replace: true });
   }
 

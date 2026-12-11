@@ -74,7 +74,7 @@ function Reports() {
 
   async function markFinal() {
     const { error } = await supabase.from("report_runs").insert({ report_name: REPORTS[report], period_label: label, generated_by: me.userId, data: { sheets } });
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success(`${REPORTS[report]} for ${label} marked final`);
   }
 
@@ -82,7 +82,7 @@ function Reports() {
     <div>
       <div className="no-print mb-4 flex flex-wrap items-center justify-between gap-3">
         <Tabs value={report} onValueChange={(v) => navigate({ search: (s) => ({ ...s, r: v }) })}>
-          <TabsList className="flex-wrap">{Object.entries(REPORTS).map(([k, v]) => <TabsTrigger key={k} value={k}>{v}</TabsTrigger>)}</TabsList>
+          <TabsList className="h-auto flex-wrap">{Object.entries(REPORTS).map(([k, v]) => <TabsTrigger key={k} value={k}>{v}</TabsTrigger>)}</TabsList>
         </Tabs>
         <div className="flex items-center gap-2">
           <Select value={scope} onValueChange={(v) => navigate({ search: (s) => ({ ...s, scope: v }) })}>

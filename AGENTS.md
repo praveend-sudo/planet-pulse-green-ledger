@@ -28,3 +28,11 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## PlanetPulse rules
+- Workflow rules (who may edit, submit, approve, reopen; closed periods) are enforced in DB triggers `dp_guard` / `gl_guard`, not only in UI — why: RLS alone can't express status transitions.
+- Roles live in `user_roles`, checked with `has_role`/`is_lead`; segment access via `is_assigned()`, mirrored client-side by `assignmentCovers()` in `src/lib/pp.ts` — keep both in sync.
+- Bank-level KPIs are stored against entity `HO01`; a department assignment grants a segment's bank-level KPIs.
+- Reports read approved data points only; E08/E09 are written by `sync_green_kpis()` when all loans in a period are approved.
+- Demo accounts are created by the idempotent `bootstrapDemo` server fn (fixed fictitious list only); sign-up is disabled.
+- Excel via SheetJS loaded dynamically in `src/lib/xlsx.ts` (browser only).

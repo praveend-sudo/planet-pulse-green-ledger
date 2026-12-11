@@ -19,29 +19,34 @@ const DEMO: DemoUser[] = [
 
 export const demoEmail = (name: string) => `${(name.split(" ")[0] ?? name).toLowerCase()}@planetpulse.demo`;
 
-/** One-time setup of the fictitious demo accounts. Does nothing once any account exists. */
+/** Idempotent setup of the fixed fictitious demo accounts. */
 export const bootstrapDemo = createServerFn({ method: "POST" }).handler(async () => {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { count } = await supabaseAdmin.from("profiles").select("user_id", { count: "exact", head: true });
-  if ((count ?? 0) > 0) return { created: 0 };
+  const { data: existing } = await supabaseAdmin.from("profiles").select("user_id,email");
+  // Only ever touches the fixed fictitious demo accounts; skips any that are already complete.
   const { data: segs } = await supabaseAdmin.from("segments").select("id,name");
   const { data: ents } = await supabaseAdmin.from("entities").select("id,code");
   let created = 0;
   for (const u of DEMO) {
-    const { data, error } = await supabaseAdmin.auth.admin.createUser({
-      email: demoEmail(u.name), password: "PlanetPulse@2026", email_confirm: true, user_metadata: { full_name: u.name },
-    });
-    if (error || !data.user) { console.error(error); continue; }
-    const id = data.user.id;
+    let id = (existing ?? []).find((p) => p.email === demoEmail(u.name))?.user_id;
+    if (!id) {
+      const { data, error } = await supabaseAdmin.auth.admin.createUser({
+        email: demoEmail(u.name), password: "PlanetPulse@2026", email_confirm: true, user_metadata: { full_name: u.name },
+      });
+      if (error || !data.user) { console.error(error); continue; }
+      id = data.user.id;
+      created++;
+    }
     await supabaseAdmin.from("profiles").upsert({ user_id: id, full_name: u.name, email: demoEmail(u.name) });
-    await supabaseAdmin.from("user_roles").insert({ user_id: id, role: u.role });
+    await supabaseAdmin.from("user_roles").upsert({ user_id: id, role: u.role }, { onConflict: "user_id,role", ignoreDuplicates: true });
+    const { count } = await supabaseAdmin.from("assignments").select("id", { count: "exact", head: true }).eq("user_id", id);
+    if ((count ?? 0) > 0) continue;
     const entityId = u.entity ? (ents ?? []).find((e) => e.code === u.entity)?.id ?? null : null;
     const rows = u.segments.map((s) => ({
       user_id: id, segment_id: (segs ?? []).find((x) => x.name === s)?.id ?? "", entity_id: entityId,
       role_in_segment: u.role === "checker" ? "checker" : "data_owner",
     })).filter((r) => r.segment_id);
     if (rows.length) await supabaseAdmin.from("assignments").insert(rows);
-    created++;
   }
   return { created };
 });

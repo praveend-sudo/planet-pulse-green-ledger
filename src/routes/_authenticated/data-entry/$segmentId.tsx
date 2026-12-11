@@ -99,11 +99,11 @@ function SegmentEntry() {
       if (r.v === undefined || (submit && r.error)) { skipped++; continue; }
       payload.push({ kpi_id: k.id, entity_id: entityId, period_id: periodId, value: r.v, comment: s.comment.trim() || null, status: submit ? "submitted" : "draft" });
     }
-    if (!payload.length) return toast.error(skipped ? "Fix the highlighted rows first" : "Nothing to save");
+    if (!payload.length) { toast.error(skipped ? "Fix the highlighted rows first" : "Nothing to save"); return; }
     setBusy(true);
     const { error } = await supabase.from("data_points").upsert(payload, { onConflict: "kpi_id,entity_id,period_id" });
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success(`${payload.length} value${payload.length > 1 ? "s" : ""} ${submit ? "submitted for approval" : "saved as draft"}${skipped ? `, ${skipped} need fixing` : ""}`);
     qc.invalidateQueries({ queryKey: ["dps"] });
   }
@@ -240,7 +240,7 @@ function BulkExcel({ segmentName, exp, periodId, periodLabel, cur, open }: { seg
   async function importRows() {
     const ok = (preview ?? []).filter((r) => r.ok);
     const { error } = await supabase.from("data_points").upsert(ok.map((r) => ({ ...r.ok!, period_id: periodId, value: Number(r.value), comment: r.comment || null, status: "draft" as const })), { onConflict: "kpi_id,entity_id,period_id" });
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success(`Imported ${ok.length} rows as draft`);
     setPreview(null);
     qc.invalidateQueries({ queryKey: ["dps"] });

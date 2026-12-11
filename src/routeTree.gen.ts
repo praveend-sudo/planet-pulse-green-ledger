@@ -14,7 +14,9 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedApprovalsRouteImport } from './routes/_authenticated/approvals'
 import { Route as AuthenticatedGreenLoansRouteImport } from './routes/_authenticated/green-loans'
+import { Route as AuthenticatedHomeRouteImport } from './routes/_authenticated/home'
 import { Route as AuthenticatedReportsRouteImport } from './routes/_authenticated/reports'
+import { Route as AuthenticatedSetupRouteImport } from './routes/_authenticated/setup'
 import { Route as AuthenticatedDataEntryIndexRouteImport } from './routes/_authenticated/data-entry/index'
 import { Route as AuthenticatedDataEntrySegmentIdRouteImport } from './routes/_authenticated/data-entry/$segmentId'
 
@@ -42,9 +44,19 @@ const AuthenticatedGreenLoansRoute = AuthenticatedGreenLoansRouteImport.update({
   path: '/green-loans',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedHomeRoute = AuthenticatedHomeRouteImport.update({
+  id: '/home',
+  path: '/home',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedReportsRoute = AuthenticatedReportsRouteImport.update({
   id: '/reports',
   path: '/reports',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedSetupRoute = AuthenticatedSetupRouteImport.update({
+  id: '/setup',
+  path: '/setup',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedDataEntryIndexRoute =
@@ -65,7 +77,9 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/approvals': typeof AuthenticatedApprovalsRoute
   '/green-loans': typeof AuthenticatedGreenLoansRoute
+  '/home': typeof AuthenticatedHomeRoute
   '/reports': typeof AuthenticatedReportsRoute
+  '/setup': typeof AuthenticatedSetupRoute
   '/data-entry/$segmentId': typeof AuthenticatedDataEntrySegmentIdRoute
   '/data-entry/': typeof AuthenticatedDataEntryIndexRoute
 }
@@ -74,7 +88,9 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/approvals': typeof AuthenticatedApprovalsRoute
   '/green-loans': typeof AuthenticatedGreenLoansRoute
+  '/home': typeof AuthenticatedHomeRoute
   '/reports': typeof AuthenticatedReportsRoute
+  '/setup': typeof AuthenticatedSetupRoute
   '/data-entry/$segmentId': typeof AuthenticatedDataEntrySegmentIdRoute
   '/data-entry': typeof AuthenticatedDataEntryIndexRoute
 }
@@ -85,7 +101,9 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/_authenticated/approvals': typeof AuthenticatedApprovalsRoute
   '/_authenticated/green-loans': typeof AuthenticatedGreenLoansRoute
+  '/_authenticated/home': typeof AuthenticatedHomeRoute
   '/_authenticated/reports': typeof AuthenticatedReportsRoute
+  '/_authenticated/setup': typeof AuthenticatedSetupRoute
   '/_authenticated/data-entry/$segmentId': typeof AuthenticatedDataEntrySegmentIdRoute
   '/_authenticated/data-entry/': typeof AuthenticatedDataEntryIndexRoute
 }
@@ -96,7 +114,9 @@ export interface FileRouteTypes {
     | '/auth'
     | '/approvals'
     | '/green-loans'
+    | '/home'
     | '/reports'
+    | '/setup'
     | '/data-entry/$segmentId'
     | '/data-entry/'
   fileRoutesByTo: FileRoutesByTo
@@ -105,7 +125,9 @@ export interface FileRouteTypes {
     | '/auth'
     | '/approvals'
     | '/green-loans'
+    | '/home'
     | '/reports'
+    | '/setup'
     | '/data-entry/$segmentId'
     | '/data-entry'
   id:
@@ -115,7 +137,9 @@ export interface FileRouteTypes {
     | '/auth'
     | '/_authenticated/approvals'
     | '/_authenticated/green-loans'
+    | '/_authenticated/home'
     | '/_authenticated/reports'
+    | '/_authenticated/setup'
     | '/_authenticated/data-entry/$segmentId'
     | '/_authenticated/data-entry/'
   fileRoutesById: FileRoutesById
@@ -163,11 +187,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedGreenLoansRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/home': {
+      id: '/_authenticated/home'
+      path: '/home'
+      fullPath: '/home'
+      preLoaderRoute: typeof AuthenticatedHomeRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/reports': {
       id: '/_authenticated/reports'
       path: '/reports'
       fullPath: '/reports'
       preLoaderRoute: typeof AuthenticatedReportsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/setup': {
+      id: '/_authenticated/setup'
+      path: '/setup'
+      fullPath: '/setup'
+      preLoaderRoute: typeof AuthenticatedSetupRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/data-entry/': {
@@ -190,7 +228,9 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedApprovalsRoute: typeof AuthenticatedApprovalsRoute
   AuthenticatedGreenLoansRoute: typeof AuthenticatedGreenLoansRoute
+  AuthenticatedHomeRoute: typeof AuthenticatedHomeRoute
   AuthenticatedReportsRoute: typeof AuthenticatedReportsRoute
+  AuthenticatedSetupRoute: typeof AuthenticatedSetupRoute
   AuthenticatedDataEntrySegmentIdRoute: typeof AuthenticatedDataEntrySegmentIdRoute
   AuthenticatedDataEntryIndexRoute: typeof AuthenticatedDataEntryIndexRoute
 }
@@ -198,7 +238,9 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedApprovalsRoute: AuthenticatedApprovalsRoute,
   AuthenticatedGreenLoansRoute: AuthenticatedGreenLoansRoute,
+  AuthenticatedHomeRoute: AuthenticatedHomeRoute,
   AuthenticatedReportsRoute: AuthenticatedReportsRoute,
+  AuthenticatedSetupRoute: AuthenticatedSetupRoute,
   AuthenticatedDataEntrySegmentIdRoute: AuthenticatedDataEntrySegmentIdRoute,
   AuthenticatedDataEntryIndexRoute: AuthenticatedDataEntryIndexRoute,
 }

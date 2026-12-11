@@ -51,10 +51,10 @@ function GreenLoans() {
   const refresh = () => { qc.invalidateQueries({ queryKey: ["loans"] }); qc.invalidateQueries({ queryKey: ["dps"] }); };
 
   async function save() {
-    if (!edit?.loan_ref || !edit.borrower) return toast.error("Loan ref and borrower are required");
+    if (!edit?.loan_ref || !edit.borrower) { toast.error("Loan ref and borrower are required"); return; }
     const row = { loan_ref: edit.loan_ref, borrower: edit.borrower, sector: edit.sector ?? null, purpose: edit.purpose ?? null, taxonomy_category: edit.taxonomy_category ?? null, eligibility: edit.eligibility ?? "needs_evidence", amount_granted_lkr_mn: Number(edit.amount_granted_lkr_mn ?? 0), outstanding_lkr_mn: Number(edit.outstanding_lkr_mn ?? 0), grant_date: edit.grant_date || null, period_id: periodId };
     const { error } = edit.id ? await supabase.from("green_loans").update({ ...row, status: "draft" }).eq("id", edit.id) : await supabase.from("green_loans").insert(row);
-    if (error) return toast.error(error.message.includes("duplicate") ? "That loan ref already exists this quarter" : error.message);
+    if (error) { toast.error(error.message.includes("duplicate") ? "That loan ref already exists this quarter" : error.message); return; }
     toast.success("Loan saved as draft"); setEdit(null); refresh();
   }
   async function setStatus(ids: string[], status: "submitted" | "approved" | "rejected", review_comment?: string) {
@@ -136,7 +136,7 @@ function GreenLoans() {
       <Dialog open={!!reject} onOpenChange={(o) => !o && setReject(null)}>
         <DialogContent><DialogHeader><DialogTitle>Reject {reject?.loan_ref}</DialogTitle></DialogHeader>
           <Textarea placeholder="Reason (required)" value={reason} onChange={(e) => setReason(e.target.value)} />
-          <DialogFooter><Button variant="destructive" onClick={() => { if (!reason.trim()) return toast.error("A reason is required"); setStatus([reject!.id], "rejected", reason.trim()); setReject(null); setReason(""); }}>Reject</Button></DialogFooter>
+          <DialogFooter><Button variant="destructive" onClick={() => { if (!reason.trim()) { toast.error("A reason is required"); return; } setStatus([reject!.id], "rejected", reason.trim()); setReject(null); setReason(""); }}>Reject</Button></DialogFooter>
         </DialogContent>
       </Dialog>
     </div>

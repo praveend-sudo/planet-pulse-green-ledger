@@ -125,9 +125,9 @@ function ReviewDrawer({ d, onClose, canReview, isHead, onReview }: { d: DataPoin
   const chart = ref.periods.slice(-4).map((p) => ({ period: p.label, value: history.data?.find((h) => h.period_id === p.id)?.value ?? null }));
 
   async function reopen() {
-    if (!d || reason.trim().length < 3) return toast.error("Give a reason to reopen");
+    if (!d || reason.trim().length < 3) { toast.error("Give a reason to reopen"); return; }
     const { error } = await supabase.from("data_points").update({ status: "draft", review_comment: `Reopened: ${reason}` }).eq("id", d.id);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success("Reopened as draft"); setReason(""); onClose(); qc.invalidateQueries({ queryKey: ["dps"] });
   }
 
