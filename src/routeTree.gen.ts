@@ -10,33 +10,120 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AuthenticatedApprovalsRouteImport } from './routes/_authenticated/approvals'
+import { Route as AuthenticatedGreenLoansRouteImport } from './routes/_authenticated/green-loans'
+import { Route as AuthenticatedReportsRouteImport } from './routes/_authenticated/reports'
+import { Route as AuthenticatedDataEntryIndexRouteImport } from './routes/_authenticated/data-entry/index'
+import { Route as AuthenticatedDataEntrySegmentIdRouteImport } from './routes/_authenticated/data-entry/$segmentId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedApprovalsRoute = AuthenticatedApprovalsRouteImport.update({
+  id: '/approvals',
+  path: '/approvals',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedGreenLoansRoute = AuthenticatedGreenLoansRouteImport.update({
+  id: '/green-loans',
+  path: '/green-loans',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedReportsRoute = AuthenticatedReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedDataEntryIndexRoute =
+  AuthenticatedDataEntryIndexRouteImport.update({
+    id: '/data-entry/',
+    path: '/data-entry/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedDataEntrySegmentIdRoute =
+  AuthenticatedDataEntrySegmentIdRouteImport.update({
+    id: '/data-entry/$segmentId',
+    path: '/data-entry/$segmentId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/approvals': typeof AuthenticatedApprovalsRoute
+  '/green-loans': typeof AuthenticatedGreenLoansRoute
+  '/reports': typeof AuthenticatedReportsRoute
+  '/data-entry/$segmentId': typeof AuthenticatedDataEntrySegmentIdRoute
+  '/data-entry/': typeof AuthenticatedDataEntryIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/approvals': typeof AuthenticatedApprovalsRoute
+  '/green-loans': typeof AuthenticatedGreenLoansRoute
+  '/reports': typeof AuthenticatedReportsRoute
+  '/data-entry/$segmentId': typeof AuthenticatedDataEntrySegmentIdRoute
+  '/data-entry': typeof AuthenticatedDataEntryIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/auth': typeof AuthRoute
+  '/_authenticated/approvals': typeof AuthenticatedApprovalsRoute
+  '/_authenticated/green-loans': typeof AuthenticatedGreenLoansRoute
+  '/_authenticated/reports': typeof AuthenticatedReportsRoute
+  '/_authenticated/data-entry/$segmentId': typeof AuthenticatedDataEntrySegmentIdRoute
+  '/_authenticated/data-entry/': typeof AuthenticatedDataEntryIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/approvals'
+    | '/green-loans'
+    | '/reports'
+    | '/data-entry/$segmentId'
+    | '/data-entry/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/auth'
+    | '/approvals'
+    | '/green-loans'
+    | '/reports'
+    | '/data-entry/$segmentId'
+    | '/data-entry'
+  id:
+    | '__root__'
+    | '/'
+    | '/_authenticated'
+    | '/auth'
+    | '/_authenticated/approvals'
+    | '/_authenticated/green-loans'
+    | '/_authenticated/reports'
+    | '/_authenticated/data-entry/$segmentId'
+    | '/_authenticated/data-entry/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AuthRoute: typeof AuthRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +135,81 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/approvals': {
+      id: '/_authenticated/approvals'
+      path: '/approvals'
+      fullPath: '/approvals'
+      preLoaderRoute: typeof AuthenticatedApprovalsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/green-loans': {
+      id: '/_authenticated/green-loans'
+      path: '/green-loans'
+      fullPath: '/green-loans'
+      preLoaderRoute: typeof AuthenticatedGreenLoansRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/reports': {
+      id: '/_authenticated/reports'
+      path: '/reports'
+      fullPath: '/reports'
+      preLoaderRoute: typeof AuthenticatedReportsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/data-entry/': {
+      id: '/_authenticated/data-entry/'
+      path: '/data-entry'
+      fullPath: '/data-entry/'
+      preLoaderRoute: typeof AuthenticatedDataEntryIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/data-entry/$segmentId': {
+      id: '/_authenticated/data-entry/$segmentId'
+      path: '/data-entry/$segmentId'
+      fullPath: '/data-entry/$segmentId'
+      preLoaderRoute: typeof AuthenticatedDataEntrySegmentIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedApprovalsRoute: typeof AuthenticatedApprovalsRoute
+  AuthenticatedGreenLoansRoute: typeof AuthenticatedGreenLoansRoute
+  AuthenticatedReportsRoute: typeof AuthenticatedReportsRoute
+  AuthenticatedDataEntrySegmentIdRoute: typeof AuthenticatedDataEntrySegmentIdRoute
+  AuthenticatedDataEntryIndexRoute: typeof AuthenticatedDataEntryIndexRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedApprovalsRoute: AuthenticatedApprovalsRoute,
+  AuthenticatedGreenLoansRoute: AuthenticatedGreenLoansRoute,
+  AuthenticatedReportsRoute: AuthenticatedReportsRoute,
+  AuthenticatedDataEntrySegmentIdRoute: AuthenticatedDataEntrySegmentIdRoute,
+  AuthenticatedDataEntryIndexRoute: AuthenticatedDataEntryIndexRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AuthRoute: AuthRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

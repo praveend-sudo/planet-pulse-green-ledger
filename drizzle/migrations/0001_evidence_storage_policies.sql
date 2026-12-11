@@ -1,0 +1,2 @@
+CREATE POLICY "evidence upload" ON storage.objects FOR INSERT TO authenticated WITH CHECK (bucket_id = 'evidence');
+CREATE POLICY "evidence read" ON storage.objects FOR SELECT TO authenticated USING (bucket_id = 'evidence' AND EXISTS (SELECT 1 FROM public.evidence_files f WHERE f.storage_path = storage.objects.name));
