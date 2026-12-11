@@ -1,6 +1,6 @@
 import { createFileRoute, redirect, Outlet, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Home, ClipboardEdit, CheckSquare, FileBarChart, Settings, LogOut } from "lucide-react";
+import { Home, ClipboardEdit, CheckSquare, FileBarChart, Settings, LogOut, ListChecks } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { PeriodProvider, useMe, usePeriodCtx, useRefData } from "@/hooks/use-pp";
 import { Wordmark } from "@/components/pp/ui";
@@ -56,6 +56,7 @@ function Shell() {
   const nav = [
     { to: "/home", label: "Home", icon: Home, show: true },
     { to: "/data-entry", label: "Data Entry", icon: ClipboardEdit, show: true },
+    { to: "/data-overview", label: "Data Overview", icon: ListChecks, show: true },
     { to: "/approvals", label: "Approvals", icon: CheckSquare, show: isChecker, badge: pending.data },
     { to: "/reports", label: "Reports", icon: FileBarChart, show: true },
     { to: "/setup", label: "Setup", icon: Settings, show: !!m?.isLead },
@@ -63,22 +64,22 @@ function Shell() {
 
   return (
     <div className="flex min-h-screen bg-background">
-      <aside className="no-print sticky top-0 flex h-screen w-60 shrink-0 flex-col bg-sidebar-gradient text-sidebar-foreground">
-        <div className="px-5 py-6"><Wordmark /></div>
-        <nav className="flex-1 space-y-1 px-3">
+      <aside className="no-print sticky top-0 flex h-screen w-16 shrink-0 flex-col bg-sidebar-gradient text-sidebar-foreground sm:w-60">
+        <div className="px-5 py-6"><Wordmark className="[&>span]:hidden sm:[&>span]:block" /></div>
+        <nav className="flex-1 space-y-1 px-2 sm:px-3">
           {nav.filter((n) => n.show).map((n) => (
-            <Link key={n.to} to={n.to} className="flex items-center gap-3 rounded-full px-4 py-2 text-sm font-medium text-sidebar-foreground/90 hover:bg-sidebar-accent"
+            <Link key={n.to} to={n.to} title={n.label} aria-label={n.label} className="flex items-center justify-center gap-3 rounded-full px-2 py-3 text-sm font-medium text-sidebar-foreground/90 hover:bg-sidebar-accent sm:justify-start sm:px-4 sm:py-2"
               activeProps={{ className: "!bg-sidebar-primary !text-sidebar-primary-foreground" }}>
-              <n.icon className="h-4 w-4" /> <span className="flex-1">{n.label}</span>
-              {"badge" in n && n.badge ? <span className="rounded-full bg-status-rejected px-1.5 text-xs font-bold text-primary-foreground">{n.badge}</span> : null}
+              <n.icon className="h-4 w-4 shrink-0" /> <span className="hidden flex-1 sm:block">{n.label}</span>
+              {"badge" in n && n.badge ? <span className="hidden rounded-full bg-status-rejected px-1.5 text-xs font-bold text-primary-foreground sm:block">{n.badge}</span> : null}
             </Link>
           ))}
         </nav>
-        <button onClick={signOut} className="m-3 flex items-center gap-3 rounded-full px-4 py-2 text-sm hover:bg-sidebar-accent"><LogOut className="h-4 w-4" /> Sign out</button>
+        <button onClick={signOut} title="Sign out" aria-label="Sign out" className="m-2 flex items-center justify-center gap-3 rounded-full px-2 py-3 text-sm hover:bg-sidebar-accent sm:m-3 sm:justify-start sm:px-4 sm:py-2"><LogOut className="h-4 w-4 shrink-0" /> <span className="hidden sm:block">Sign out</span></button>
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="no-print flex items-center justify-between gap-4 border-b border-border bg-card px-6 py-3">
-          <div className="flex items-center gap-3">
+        <header className="no-print flex flex-wrap items-center justify-between gap-4 border-b border-border bg-card px-3 py-3 sm:px-6">
+          <div className="flex flex-wrap items-center gap-3">
             <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Reporting period</span>
             <Select value={periodId} onValueChange={setPeriodId}>
               <SelectTrigger className="w-44" aria-label="Reporting period"><SelectValue /></SelectTrigger>
@@ -92,7 +93,7 @@ function Shell() {
             {m?.roles.map((r) => <span key={r} className="rounded-full bg-secondary px-2 py-0.5 text-xs font-semibold">{ROLE_LABEL[r]}</span>)}
           </div>
         </header>
-        <main className="flex-1 p-6">{periodId && m ? <Outlet /> : <Skeleton className="h-40 w-full" />}</main>
+        <main className="min-w-0 flex-1 p-3 sm:p-6">{periodId && m ? <Outlet /> : <Skeleton className="h-40 w-full" />}</main>
       </div>
     </div>
   );

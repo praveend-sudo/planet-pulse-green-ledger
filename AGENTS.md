@@ -37,3 +37,4 @@ use the editor.
 - Demo accounts are created by the idempotent `bootstrapDemo` server fn (fixed fictitious list only); sign-up is disabled.
 - Excel via SheetJS loaded dynamically in `src/lib/xlsx.ts` (browser only).
 - All-data exports use shared expected-slot rows with every workflow status; prepare the Excel Blob before enabling the ESG Head download to preserve mobile click activation.
+- Data overview uses expected KPI/entity slots and period-specific records; attribute bank-level slots to assigned owner departments, falling back to the segment owner, without duplicating Head Office values.
